@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Piotr Janik — Payments Operations</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet" />
+<style>
+  /* ─── MAD THEME T11 DESIGN TOKENS ─── */
+  :root {
+    --blue:       #4678FF;
+    --orange:     #EB704A;
+    --cyan:       #00C1FF;
+    --purple:     #8B36FF;
+    --slate:      #A4BCD2;
+    --dark:       #252423;
+    --grey:       #717A90;
+    --light-bg:   #EEF1F7;
+    --teal:       #3599B8;
+    --good:       #54DFBF;
+    --warm-yellow:#F4E1AE;
+    --white:      #FFFFFF;
+    --bg:         #FFFFFF;
+    --bg2:        #EEF1F7;
+    --bg3:        #F7F9FC;
+    --text:       #252423;
+    --text-muted: #717A90;
+    --border:     rgba(70,120,255,0.15);
+    --border-dk:  rgba(70,120,255,0.3);
+    --accent-dim: rgba(70,120,255,0.08);
+    --orange-dim: rgba(235,112,74,0.09);
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans:  'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 14px;
+    line-height: 1.65; overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 4rem; height: 58px;
+    background: rgba(255,255,255,0.93);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 12px rgba(70,120,255,0.06);
+  }
+  .nav-logo {
+    font-family: var(--serif); font-size: 1.1rem; font-weight: 600;
+    letter-spacing: 0.04em; color: var(--blue); text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 2.4rem; list-style: none; }
+  .nav-links a {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--grey);
+    text-decoration: none; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--blue); }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh; display: flex; align-items: center;
+    padding: 8rem 4rem 5rem; background: var(--bg);
+    position: relative; overflow: hidden;
+  }
+  .hero-dots {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle, rgba(70,120,255,0.11) 1px, transparent 1px);
+    background-size: 32px 32px; pointer-events: none;
+  }
+  .hero-bar {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+    background: linear-gradient(to bottom, var(--blue), var(--cyan), var(--purple));
+  }
+  .hero-shape {
+    position: absolute; right: -80px; top: -80px;
+    width: 540px; height: 540px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(235,112,74,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-content { position: relative; max-width: 820px; }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    font-size: 11px; font-weight: 600; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--blue); margin-bottom: 1.5rem;
+    opacity: 0; animation: fadeUp 0.6s 0.1s forwards;
+  }
+  .hero-eyebrow::before {
+    content: ''; display: inline-block; width: 28px; height: 2px;
+    background: var(--orange);
+  }
+  .hero-name {
+    font-family: var(--serif);
+    font-size: clamp(3.4rem, 7vw, 6.2rem);
+    font-weight: 300; line-height: 1.0; color: var(--dark);
+    opacity: 0; animation: fadeUp 0.7s 0.25s forwards;
+  }
+  .hero-name em { font-style: italic; color: var(--blue); }
+  .hero-title {
+    margin-top: 1.6rem; font-size: 15px; font-weight: 400;
+    color: var(--grey); letter-spacing: 0.01em;
+    opacity: 0; animation: fadeUp 0.7s 0.4s forwards;
+  }
+  .hero-divider {
+    width: 60px; height: 3px;
+    background: linear-gradient(90deg, var(--blue), var(--cyan));
+    margin: 1.8rem 0; border-radius: 2px;
+    opacity: 0; animation: fadeUp 0.6s 0.5s forwards;
+  }
+  .hero-stat-row {
+    display: flex; flex-wrap: wrap; margin-bottom: 2.8rem;
+    opacity: 0; animation: fadeUp 0.7s 0.55s forwards;
+  }
+  .hero-stat {
+    padding: 1.2rem 2.4rem;
+    border-right: 1px solid var(--border);
+  }
+  .hero-stat:first-child { padding-left: 0; }
+  .hero-stat:last-child { border-right: none; }
+  .hero-stat strong {
+    display: block; font-family: var(--serif);
+    font-size: 2.6rem; font-weight: 300; color: var(--blue); line-height: 1;
+  }
+  .hero-stat span {
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--grey);
+  }
+  .hero-cta {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp 0.7s 0.7s forwards;
+  }
+  .btn {
+    display: inline-block; padding: 0.82rem 2.2rem;
+    font-family: var(--sans); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    text-decoration: none; border-radius: 3px;
+    transition: all 0.22s; cursor: pointer; border: none;
+  }
+  .btn-blue { background: var(--blue); color: #fff; }
+  .btn-blue:hover { background: #3360e8; box-shadow: 0 4px 20px rgba(70,120,255,0.3); }
+  .btn-outline { background: transparent; color: var(--blue); border: 1.5px solid var(--blue); }
+  .btn-outline:hover { background: var(--accent-dim); }
+
+  /* SECTIONS */
+  section { padding: 6rem 4rem; }
+  .section-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--orange);
+    margin-bottom: 0.5rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .section-label::after {
+    content: ''; flex: 0 0 24px; height: 2px;
+    background: var(--orange); border-radius: 2px;
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 300; line-height: 1.1;
+    color: var(--dark); margin-bottom: 3rem;
+  }
+  .section-title em { font-style: italic; color: var(--blue); }
+
+  /* ABOUT */
+  #about { background: var(--bg2); }
+  .about-grid {
+    display: grid; grid-template-columns: 1.1fr 0.9fr;
+    gap: 5rem; max-width: 1120px;
+  }
+  .about-text p { color: #4a4745; font-size: 14px; line-height: 1.85; margin-bottom: 1.1rem; }
+  .highlight-box {
+    background: var(--warm-yellow); border-left: 3px solid var(--orange);
+    padding: 1.4rem 1.6rem; margin-top: 1.8rem; border-radius: 0 4px 4px 0;
+  }
+  .highlight-box p {
+    color: #5a3f10 !important; font-family: var(--serif);
+    font-size: 1.15rem !important; font-style: italic;
+    line-height: 1.6 !important; margin: 0 !important;
+  }
+  .tag-group { margin-bottom: 2rem; }
+  .tag-group-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--grey); margin-bottom: 0.8rem;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .tag {
+    font-size: 11px; font-weight: 400; padding: 0.3rem 0.8rem;
+    border: 1px solid var(--border-dk); border-radius: 3px;
+    color: var(--grey); background: var(--white);
+    letter-spacing: 0.03em; transition: all 0.18s;
+  }
+  .tag:hover { border-color: var(--blue); color: var(--blue); }
+  .tag.accent { background: var(--accent-dim); border-color: rgba(70,120,255,0.35); color: var(--blue); font-weight: 600; }
+  .tag.orange { background: var(--orange-dim); border-color: rgba(235,112,74,0.3); color: var(--orange); font-weight: 600; }
+
+  /* EXPERIENCE */
+  #experience { background: var(--bg); }
+  .exp-timeline { max-width: 880px; }
+  .exp-item {
+    display: grid; grid-template-columns: 170px 1fr;
+    gap: 3rem; margin-bottom: 4.5rem; position: relative;
+  }
+  .exp-item::after {
+    content: ''; position: absolute;
+    left: 170px; top: 0.4rem; bottom: -4.5rem;
+    width: 1px;
+    background: linear-gradient(to bottom, var(--blue), rgba(70,120,255,0.1));
+    transform: translateX(-1.5rem);
+  }
+  .exp-item:last-child::after { display: none; }
+  .exp-dot {
+    position: absolute; left: 170px; top: 0.4rem;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--blue); transform: translateX(calc(-1.5rem - 4.5px));
+    box-shadow: 0 0 0 3px rgba(70,120,255,0.2);
+  }
+  .exp-period { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); padding-top: 0.1rem; }
+  .exp-company { font-family: var(--serif); font-size: 1.35rem; font-weight: 400; margin-top: 0.25rem; color: var(--dark); }
+  .exp-location { font-size: 11px; color: var(--grey); margin-top: 0.15rem; }
+  .exp-role {
+    font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--orange);
+    margin-bottom: 1rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--border);
+  }
+  .exp-bullets { list-style: none; }
+  .exp-bullets li {
+    position: relative; padding-left: 1.3rem;
+    margin-bottom: 0.55rem; font-size: 13px; color: #4a4745; line-height: 1.65;
+  }
+  .exp-bullets li::before {
+    content: ''; position: absolute; left: 0; top: 0.55em;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--blue);
+  }
+  .pills { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+  .pill { display: inline-block; padding: 0.25rem 0.85rem; font-size: 11px; font-weight: 600; border-radius: 20px; }
+  .pill-blue { background: var(--accent-dim); color: var(--blue); border: 1px solid rgba(70,120,255,0.3); }
+  .pill-orange { background: var(--orange-dim); color: var(--orange); border: 1px solid rgba(235,112,74,0.3); }
+  .pill-teal { background: rgba(84,223,191,0.1); color: #168980; border: 1px solid rgba(84,223,191,0.3); }
+
+  /* CASE STUDIES */
+  #cases { background: var(--bg2); }
+  .cases-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem; max-width: 1120px;
+  }
+  .case-card {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 6px; padding: 2.2rem; position: relative;
+    overflow: hidden; transition: box-shadow 0.25s, transform 0.25s, border-color 0.25s;
+  }
+  .case-card:hover { box-shadow: 0 8px 32px rgba(70,120,255,0.12); transform: translateY(-3px); border-color: var(--blue); }
+  .case-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  }
+  .case-card:nth-child(1)::before { background: linear-gradient(90deg, var(--blue), var(--cyan)); }
+  .case-card:nth-child(2)::before { background: linear-gradient(90deg, var(--orange), #f4a87c); }
+  .case-card:nth-child(3)::before { background: linear-gradient(90deg, var(--purple), #b687ac); }
+  .case-card:nth-child(4)::before { background: linear-gradient(90deg, var(--good), var(--teal)); }
+  .case-num { font-family: var(--serif); font-size: 3.5rem; font-weight: 300; color: rgba(70,120,255,0.08); line-height: 1; margin-bottom: 0.4rem; }
+  .case-label { font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--grey); margin-bottom: 0.4rem; }
+  .case-title { font-family: var(--serif); font-size: 1.3rem; font-weight: 400; line-height: 1.2; margin-bottom: 1rem; color: var(--dark); }
+  .case-text { font-size: 13px; color: #5e5c5a; line-height: 1.7; margin-bottom: 1.2rem; }
+  .case-result { font-size: 13px; font-weight: 600; color: var(--blue); background: var(--accent-dim); border-radius: 3px; padding: 0.8rem 1rem; border-left: 3px solid var(--blue); line-height: 1.5; }
+  .case-card:nth-child(2) .case-result { color: var(--orange); background: var(--orange-dim); border-color: var(--orange); }
+  .case-card:nth-child(3) .case-result { color: var(--purple); background: rgba(139,54,255,0.06); border-color: var(--purple); }
+  .case-card:nth-child(4) .case-result { color: #168980; background: rgba(84,223,191,0.08); border-color: var(--good); }
+
+  /* TOOLKIT */
+  #toolkit { background: var(--bg); }
+  .toolkit-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem; max-width: 1120px;
+  }
+  .toolkit-card {
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 1.8rem; background: var(--bg3);
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .toolkit-card:hover { border-color: var(--blue); box-shadow: 0 4px 20px rgba(70,120,255,0.09); }
+  .toolkit-icon { font-size: 1.4rem; margin-bottom: 0.75rem; display: block; }
+  .toolkit-cat { font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--blue); margin-bottom: 0.9rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--border); }
+  .toolkit-items { list-style: none; font-size: 13px; color: #5e5c5a; line-height: 1.9; }
+  .toolkit-items li::before { content: '→ '; color: var(--blue); font-size: 11px; }
+
+  /* EDUCATION */
+  #education { background: var(--bg2); }
+  .edu-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem; max-width: 1000px;
+  }
+  .edu-card {
+    border: 1px solid var(--border); border-radius: 6px; padding: 2rem;
+    background: var(--white); transition: border-color 0.2s, box-shadow 0.2s;
+    display: flex; flex-direction: column; gap: 0.3rem;
+  }
+  .edu-card:hover { border-color: rgba(70,120,255,0.4); box-shadow: 0 4px 16px rgba(70,120,255,0.08); }
+  .edu-icon { font-size: 1.4rem; margin-bottom: 0.5rem; }
+  .edu-degree { font-family: var(--serif); font-size: 1.1rem; font-weight: 400; color: var(--dark); }
+  .edu-school { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; color: var(--blue); text-transform: uppercase; }
+  .edu-field { font-size: 12px; color: var(--grey); }
+
+  /* CONTACT */
+  #contact {
+    background: var(--dark); text-align: center;
+    padding: 7rem 4rem; position: relative; overflow: hidden; color: #f0ede6;
+  }
+  #contact::before {
+    content: ''; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(70,120,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(70,120,255,0.05) 1px, transparent 1px);
+    background-size: 48px 48px; pointer-events: none;
+  }
+  #contact > * { position: relative; }
+  #contact .section-label { justify-content: center; color: var(--orange); }
+  #contact .section-label::after { background: var(--orange); }
+  #contact .section-title { color: #f0ede6; margin-bottom: 0.8rem; }
+  #contact .section-title em { color: var(--cyan); }
+  .contact-sub { color: var(--slate); font-size: 14px; margin-bottom: 3rem; }
+  .contact-row { display: flex; justify-content: center; gap: 1.2rem; flex-wrap: wrap; margin-bottom: 3rem; }
+  .contact-item {
+    display: flex; align-items: center; gap: 0.6rem;
+    font-size: 13px; color: var(--slate); text-decoration: none;
+    border: 1px solid rgba(164,188,210,0.3); border-radius: 3px;
+    padding: 0.75rem 1.5rem; background: rgba(255,255,255,0.04); transition: all 0.2s;
+  }
+  .contact-item:hover { border-color: var(--blue); color: var(--cyan); background: rgba(70,120,255,0.08); }
+
+  /* COLOR BAND */
+  .color-band {
+    height: 4px;
+    background: linear-gradient(90deg, #4678FF 0%, #00C1FF 20%, #8B36FF 40%, #EB704A 60%, #54DFBF 80%, #4678FF 100%);
+  }
+
+  /* FOOTER */
+  footer {
+    background: #1c1b1a; text-align: center; padding: 1.6rem;
+    font-size: 11px; letter-spacing: 0.06em; color: var(--grey);
+    border-top: 1px solid rgba(70,120,255,0.1);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.65s ease, transform 0.65s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 0 1.5rem; }
+    .nav-links { gap: 1rem; }
+    section { padding: 4rem 1.5rem; }
+    #hero { padding: 7rem 1.5rem 4rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+    .exp-item { grid-template-columns: 1fr; gap: 0.5rem; }
+    .exp-item::after, .exp-dot { display: none; }
+    .hero-stat { padding: 0.8rem 1.2rem; border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<div class="color-band"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#hero">Piotr Janik</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#cases">Case Studies</a></li>
+    <li><a href="#toolkit">Toolkit</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-dots"></div>
+  <div class="hero-bar"></div>
+  <div class="hero-shape"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Payments · Settlement · Operations</p>
+    <h1 class="hero-name">Piotr<br><em>Janik</em></h1>
+    <p class="hero-title">Settlement Analyst at Mastercard &nbsp;·&nbsp; 9+ years in global financial operations<br>Warsaw &amp; Gdańsk, Poland</p>
+    <div class="hero-divider"></div>
+    <div class="hero-stat-row">
+      <div class="hero-stat"><strong>9+</strong><span>Years Experience</span></div>
+      <div class="hero-stat"><strong>4→1</strong><span>Days SLA Reduced</span></div>
+      <div class="hero-stat"><strong>14+</strong><span>Funds Reconciled</span></div>
+      <div class="hero-stat"><strong>60+</strong><span>People Trained</span></div>
+    </div>
+    <div class="hero-cta">
+      <a href="#cases" class="btn btn-blue">View Case Studies</a>
+      <a href="#contact" class="btn btn-outline">Get in Touch</a>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">Who I Am</div>
+  <h2 class="section-title">Payments professional<br><em>built on precision</em></h2>
+  <div class="about-grid reveal">
+    <div class="about-text">
+      <p>I'm a payments and financial operations professional with over 9 years of experience supporting high-volume transaction processing, settlement operations, and reconciliations in regulated, global environments.</p>
+      <p>At Mastercard, I serve as second line of defence for live settlement operations — working daily with SWIFT, Oracle, SQL, and major banking partners including Citi, JP Morgan, Deutsche Bank, Standard Chartered, and Bank of America.</p>
+      <p>Before that, I managed reconciliations across 14+ funds at State Street Bank, trained over 60 colleagues, and contributed directly to EMEA/APAC fund migrations.</p>
+      <div class="highlight-box">
+        <p>"Recognised as top performer for 2 consecutive years. Drove process improvements that reduced SLA resolution time from 4 days to under 1 day."</p>
+      </div>
+    </div>
+    <div class="about-aside">
+      <div class="tag-group">
+        <div class="tag-group-label">Core Domain</div>
+        <div class="tags">
+          <span class="tag accent">Settlement Operations</span>
+          <span class="tag accent">Transaction Processing</span>
+          <span class="tag accent">Reconciliation</span>
+          <span class="tag accent">Payment Lifecycle</span>
+          <span class="tag">Auth · Clearing · Settlement</span>
+          <span class="tag">Exception Handling</span>
+          <span class="tag">SLA Management</span>
+        </div>
+      </div>
+      <div class="tag-group">
+        <div class="tag-group-label">Technical</div>
+        <div class="tags">
+          <span class="tag">SQL</span><span class="tag">SWIFT / MX</span>
+          <span class="tag">Oracle DB</span><span class="tag">Excel</span>
+          <span class="tag">Bloomberg</span><span class="tag">API Workflows</span>
+          <span class="tag">SAM · Copilot</span>
+        </div>
+      </div>
+      <div class="tag-group">
+        <div class="tag-group-label">Languages</div>
+        <div class="tags">
+          <span class="tag orange">Polish — Native</span>
+          <span class="tag orange">English — Fluent</span>
+          <span class="tag">Vietnamese — Conversational</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label">Career</div>
+  <h2 class="section-title">Professional<br><em>Experience</em></h2>
+  <div class="exp-timeline">
+    <div class="exp-item reveal">
+      <div class="exp-meta">
+        <div class="exp-period">Nov 2021 — Present</div>
+        <div class="exp-company">Mastercard</div>
+        <div class="exp-location">Warsaw, Poland</div>
+        <div class="exp-dot"></div>
+      </div>
+      <div>
+        <div class="exp-role">Settlement Analyst</div>
+        <ul class="exp-bullets">
+          <li>Process, approve, and investigate transactions through SWIFT and major banking partners — Citi, JP Morgan, Deutsche Bank, Standard Chartered, and Bank of America.</li>
+          <li>Act as second line of defence for live settlement operations, resolving breaks, outstanding balances, and exceptions within strict SLA using Oracle, SAM, and Copilot.</li>
+          <li>Led the Bank Access Coordination project: built a Treasury access matrix, coordinated with bank administrators, and established procedures for future access requests.</li>
+          <li>Supported SWIFT MX migration across operational workflows with UAT testing and system validation.</li>
+          <li>Resolved customer disputes on late settlements, penalty waivers, and settlement-related billing.</li>
+          <li>Ensured AML compliance and adherence to international sanctions across daily transaction operations.</li>
+        </ul>
+        <div class="pills">
+          <span class="pill pill-blue">⭐ Top performer 2 years running</span>
+          <span class="pill pill-orange">⚡ SLA: 4 days → &lt;1 day</span>
+        </div>
+      </div>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-meta">
+        <div class="exp-period">Jun 2017 — Oct 2021</div>
+        <div class="exp-company">State Street Bank Poland</div>
+        <div class="exp-location">Gdańsk, Poland</div>
+        <div class="exp-dot"></div>
+      </div>
+      <div>
+        <div class="exp-role">Fund Accountant</div>
+        <ul class="exp-bullets">
+          <li>Performed daily reconciliations across 14+ funds — cash, securities, and dividends — using DBMS, Excel, and Bloomberg Terminal.</li>
+          <li>Investigated reconciliation breaks and OTC transaction discrepancies, applying adjustments to preserve data integrity.</li>
+          <li>Produced reports supporting general ledger updates and NAV calculation processes.</li>
+          <li>Supported migration and onboarding of new funds between EMEA and APAC teams.</li>
+          <li>Trained and mentored approximately 60 new hires through structured individual and group sessions.</li>
+          <li>Contributed to annual procedure reviews and internal audit support for control effectiveness.</li>
+        </ul>
+        <div class="pills">
+          <span class="pill pill-teal">👥 60+ people trained</span>
+          <span class="pill pill-blue">📊 14+ funds daily</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CASE STUDIES -->
+<section id="cases">
+  <div class="section-label">Case Studies</div>
+  <h2 class="section-title">Operational wins<br><em>in practice</em></h2>
+  <div class="cases-grid">
+    <div class="case-card reveal">
+      <div class="case-num">01</div>
+      <div class="case-label">Process Improvement · Mastercard</div>
+      <div class="case-title">SLA Resolution Time Reduction</div>
+      <p class="case-text">Identified systemic inefficiencies in how settlement exceptions were triaged and routed. Redesigned the exception handling workflow, introduced clearer escalation criteria, and coordinated cross-team alignment with Treasury, Risk, and Clearing.</p>
+      <div class="case-result">Result: SLA resolution cut from 4 days to under 1 day — a 75%+ improvement in service responsiveness.</div>
+    </div>
+    <div class="case-card reveal">
+      <div class="case-num">02</div>
+      <div class="case-label">Governance Project · Mastercard</div>
+      <div class="case-title">Bank Access Coordination Matrix</div>
+      <p class="case-text">Led a cross-functional initiative to eliminate fragmented Treasury bank access. Built a comprehensive access matrix, defined role-based rights, coordinated with external bank administrators, and established repeatable procedures for future access requests.</p>
+      <div class="case-result">Result: Standardised access governance across major banking partners, reducing operational risk and audit exposure.</div>
+    </div>
+    <div class="case-card reveal">
+      <div class="case-num">03</div>
+      <div class="case-label">System Migration · Mastercard</div>
+      <div class="case-title">SWIFT MX Migration Support</div>
+      <p class="case-text">Participated in the SWIFT ISO 20022 (MX) migration across operational workflows. Conducted UAT testing, validated new message formats against existing processes, and ensured operational continuity during the transition.</p>
+      <div class="case-result">Result: Smooth live cutover with no settlement disruption; operational procedures updated to MX standard.</div>
+    </div>
+    <div class="case-card reveal">
+      <div class="case-num">04</div>
+      <div class="case-label">Knowledge Transfer · State Street</div>
+      <div class="case-title">Onboarding Programme for 60+ Staff</div>
+      <p class="case-text">Designed and delivered structured onboarding for approximately 60 new hires through individual and group sessions, focused on reconciliation accuracy, reporting standards, and fund-specific controls during EMEA/APAC fund migrations.</p>
+      <div class="case-result">Result: Faster time-to-productivity and measurably improved reporting accuracy and operational readiness.</div>
+    </div>
+  </div>
+</section>
+
+<!-- TOOLKIT -->
+<section id="toolkit">
+  <div class="section-label">Technical Stack</div>
+  <h2 class="section-title">Tools &amp;<br><em>Platforms</em></h2>
+  <div class="toolkit-grid">
+    <div class="toolkit-card reveal">
+      <span class="toolkit-icon">🗄️</span>
+      <div class="toolkit-cat">Data &amp; Query</div>
+      <ul class="toolkit-items"><li>SQL</li><li>Oracle Database</li><li>DBMS</li><li>Excel (Advanced)</li><li>Bloomberg Terminal</li></ul>
+    </div>
+    <div class="toolkit-card reveal">
+      <span class="toolkit-icon">💳</span>
+      <div class="toolkit-cat">Payments &amp; Banking</div>
+      <ul class="toolkit-items"><li>SWIFT / ISO 20022 MX</li><li>SAM (Settlement Tool)</li><li>Bank Portals</li><li>Financial Clearing Systems</li><li>API Workflow Understanding</li></ul>
+    </div>
+    <div class="toolkit-card reveal">
+      <span class="toolkit-icon">🔍</span>
+      <div class="toolkit-cat">Operations</div>
+      <ul class="toolkit-items"><li>Exception &amp; Break Resolution</li><li>Reconciliation Tools</li><li>Root Cause Analysis</li><li>Incident Management</li><li>AML &amp; Sanctions Controls</li></ul>
+    </div>
+    <div class="toolkit-card reveal">
+      <span class="toolkit-icon">☁️</span>
+      <div class="toolkit-cat">Platforms</div>
+      <ul class="toolkit-items"><li>Microsoft Copilot</li><li>Cloud-Based Environments</li><li>UAT Testing</li><li>Operational Controls</li><li>Transaction Data Analysis</li></ul>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-label">Academic Background</div>
+  <h2 class="section-title">Education &amp;<br><em>Credentials</em></h2>
+  <div class="edu-grid reveal">
+    <div class="edu-card">
+      <div class="edu-icon">🎓</div>
+      <div class="edu-degree">M.Sc. Financial Analysis &amp; Asset Management</div>
+      <div class="edu-school">Gdańsk School of Banking</div>
+      <div class="edu-field">Financial markets · Portfolio theory · Risk</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-icon">📖</div>
+      <div class="edu-degree">M.A. Professional English Translation</div>
+      <div class="edu-school">Nicolaus Copernicus University</div>
+      <div class="edu-field">Specialised translation · Legal &amp; financial text</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-icon">🏛️</div>
+      <div class="edu-degree">B.A. English Philology</div>
+      <div class="edu-school">Koszalin University of Technology</div>
+      <div class="edu-field">Linguistics · Communication · Academic writing</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">Get in Touch</div>
+  <h2 class="section-title">Let's connect &amp;<br><em>work together</em></h2>
+  <p class="contact-sub">Open to senior payments, settlement operations, and fintech consulting opportunities.</p>
+  <div class="contact-row">
+    <a class="contact-item" href="mailto:piotrjanik90@gmail.com"><span>✉</span> piotrjanik90@gmail.com</a>
+    <a class="contact-item" href="tel:+48662950465"><span>📞</span> +48 662 950 465</a>
+    <a class="contact-item" href="https://www.linkedin.com/in/piotr-janik10" target="_blank"><span>in</span> LinkedIn Profile</a>
+  </div>
+  <a href="mailto:piotrjanik90@gmail.com" class="btn btn-blue">Send a Message</a>
+</section>
+
+<div class="color-band"></div>
+<footer>© 2026 Piotr Janik · Payments Operations Professional · Warsaw &amp; Gdańsk, Poland</footer>
+
+<script>
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 60);
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let cur = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) cur = s.id; });
+    navLinks.forEach(a => { a.style.color = a.getAttribute('href') === '#' + cur ? 'var(--blue)' : ''; });
+  });
+</script>
+</body>
+</html>
